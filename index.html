@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Ultra Email / ID Generator</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#eef1f7;
+padding:30px;
+}
+
+.container{
+background:white;
+padding:25px;
+border-radius:10px;
+max-width:900px;
+margin:auto;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+input,textarea{
+width:100%;
+padding:10px;
+margin:8px 0;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+button{
+background:#4CAF50;
+color:white;
+border:none;
+padding:10px 16px;
+border-radius:6px;
+cursor:pointer;
+margin:4px;
+}
+
+button:hover{
+background:#45a049;
+}
+
+.dark{
+background:#111;
+color:white;
+}
+
+.dark .container{
+background:#1e1e1e;
+}
+
+.dark input,.dark textarea{
+background:#333;
+color:white;
+border:1px solid #555;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Ultra Email / ID Generator</h2>
+
+<h3>Main Series</h3>
+
+<input id="prefix" placeholder="Prefix (example: 249y)">
+<input id="seq1" placeholder="Sequence1 (example: 1)">
+<input id="middle" placeholder="Middle (example: a)">
+<input id="ranges" placeholder="Ranges (example: 3901-3960,4001-4050)">
+<input id="domains" placeholder="Domains (example: @gmail.com,@yahoo.com)">
+
+<input id="skipSeries" placeholder="Skip Numbers (example: 3905,3910)">
+
+<h3>Add Advanced Series</h3>
+
+<textarea id="addSeries" rows="5"
+placeholder="Example:
+249y,1,a,5001-5003,@gmail.com
+350z,2,b,6001-6003,@yahoo.com"></textarea>
+
+<button onclick="generate()">Generate</button>
+<button onclick="copyAll()">Copy</button>
+<button onclick="downloadCSV()">Download CSV</button>
+<button onclick="toggleDark()">Dark Mode</button>
+
+<p>Total IDs: <span id="count">0</span></p>
+
+<textarea id="output" rows="16"></textarea>
+
+</div>
+
+<script>
+
+function generate(){
+
+let results=[];
+
+let prefix=document.getElementById("prefix").value;
+let seq1=document.getElementById("seq1").value;
+let middle=document.getElementById("middle").value;
+let ranges=document.getElementById("ranges").value.split(",");
+let domains=document.getElementById("domains").value.split(",");
+let skipSeries=document.getElementById("skipSeries").value.split(",");
+
+ranges.forEach(function(range){
+
+let parts=range.split("-");
+let start=parseInt(parts[0]);
+let end=parseInt(parts[1]);
+
+for(let i=start;i<=end;i++){
+
+if(skipSeries.includes(i.toString())) continue;
+
+domains.forEach(function(domain){
+
+let id=prefix+seq1+middle+i+domain;
+results.push(id);
+
+});
+
+}
+
+});
+
+let extra=document.getElementById("addSeries").value.split("\n");
+
+extra.forEach(function(line){
+
+if(line.trim()=="") return;
+
+let parts=line.split(",");
+
+let p=parts[0];
+let s1=parts[1];
+let m=parts[2];
+let range=parts[3];
+let dom=parts[4];
+
+let r=range.split("-");
+let start=parseInt(r[0]);
+let end=parseInt(r[1]);
+
+for(let i=start;i<=end;i++){
+
+let id=p+s1+m+i+dom;
+results.push(id);
+
+}
+
+});
+
+results=[...new Set(results)];
+
+results.sort();
+
+document.getElementById("output").value=results.join("\n");
+
+document.getElementById("count").innerText=results.length;
+
+}
+
+function copyAll(){
+
+let text=document.getElementById("output");
+
+text.select();
+
+document.execCommand("copy");
+
+alert("Copied!");
+
+}
+
+function downloadCSV(){
+
+let data=document.getElementById("output").value;
+
+let blob=new Blob([data],{type:"text/csv"});
+
+let url=window.URL.createObjectURL(blob);
+
+let a=document.createElement("a");
+
+a.href=url;
+
+a.download="generated_ids.csv";
+
+a.click();
+
+}
+
+function toggleDark(){
+
+document.body.classList.toggle("dark");
+
+}
+
+</script>
+
+</body>
+</html>
